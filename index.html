@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estudo IM</title>
+<meta name="theme-color" content="#3E4A31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Estudo IM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: o mesmo do Treino 95 — boho chic botânico, caderno pessoal de quem estuda com disciplina e afeto.
+   IDEA: um caderno de estudos com selos picotados: cada semana é um selo, cada módulo um raminho que cresce.
+   PICTURE: o selo da semana (trilhas, horas, ritmo) e o cronograma de 52 semanas preenchendo conforme você avança.
+   COLOUR and TYPE: papel cru, verde-oliva de selo, terracota, laranja queimado, ameixa; Fraunces + DM Sans.
+   LAYOUT: cabeçalho fixo com marca e 5 abas; coluna única de 600px; leitor de apostila com sumário em pílulas. */
+:root{
+  --bg:#F2EADC; --surface:#FBF6EC; --ink:#2C271F; --muted:#7C705E; --line:#E3D6C0;
+  --accent:#B0502C; --accent-soft:#F3DCCC; --ok:#56623D; --ok-soft:#E3E5CF; --hot:#E0793D; --plum:#7B3D45; --warn:#A8642A;
+  --stamp:#3E4A31; --stamp-ink:#F6EEDD;
+  --blob1:#E8B7A0; --blob2:#C8CCA8; --blob3:#EFB07F;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1D1B16; --surface:#28251E; --ink:#F2E9D8; --muted:#B4A68E; --line:#3C372C;
+    --accent:#E2875B; --accent-soft:#3E2B21; --ok:#A8B47E; --ok-soft:#2E3324; --hot:#F09F5E; --plum:#C9848E; --warn:#E3A24A;
+    --stamp:#323E28; --stamp-ink:#F2E9D8; --blob1:#4E2A20; --blob2:#30372A; --blob3:#4E341D; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1D1B16; --surface:#28251E; --ink:#F2E9D8; --muted:#B4A68E; --line:#3C372C;
+  --accent:#E2875B; --accent-soft:#3E2B21; --ok:#A8B47E; --ok-soft:#2E3324; --hot:#F09F5E; --plum:#C9848E; --warn:#E3A24A;
+  --stamp:#323E28; --stamp-ink:#F2E9D8; --blob1:#4E2A20; --blob2:#30372A; --blob3:#4E341D; color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom));position:relative;isolation:isolate;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.blob{position:fixed;z-index:-2;pointer-events:none;opacity:.55}
+.blob.b1{width:230px;height:200px;top:-70px;right:-80px;background:var(--blob1);border-radius:58% 42% 63% 37% / 45% 55% 45% 55%}
+.blob.b2{width:210px;height:240px;bottom:60px;left:-120px;background:var(--blob2);border-radius:41% 59% 38% 62% / 57% 39% 61% 43%}
+.blob.b3{width:120px;height:150px;top:45%;right:-70px;background:var(--blob3);border-radius:50% 50% 45% 55% / 60% 60% 40% 40%;opacity:.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+@media(min-width:960px){.wrap{max-width:780px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 8px}
+.brand h1{font-family:var(--display);font-weight:500;font-size:28px;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:6px;font-variation-settings:"opsz" 96;line-height:1.1}
+.brand h1 span{font-style:italic;color:var(--accent)}
+.brand h1 svg{width:26px;height:26px;color:var(--ok);flex:none}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.cloud{color:var(--ok);border-color:var(--ok)}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-bottom:10px}
+nav.tabs button{border:0;background:transparent;padding:8px 0;border-radius:999px;font-weight:600;font-size:13.5px;letter-spacing:-.01em;color:var(--muted);min-height:40px}
+nav.tabs button[aria-current="true"]{background:var(--accent);color:var(--surface)}
+main{display:flex;flex-direction:column;gap:14px;padding:16px 0}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 28C10 18 16 10 27 4"/><path d="M14 16c-5-1-8-5-7-9 5 1 8 5 7 9z"/><path d="M19 11c1-5 5-7 9-6-1 5-5 7-9 6z"/><circle cx="22" cy="20" r="3.6" fill="#E0793D" stroke="none"/><path d="M17 17c2 1 3 2 4 3"/></svg>Estudo <span>IM</span></h1>
+      <span class="pill" id="status">Carregando…</span>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <button type="button" data-go="hoje">Hoje</button>
+      <button type="button" data-go="modulos">Módulos</button>
+      <button type="button" data-go="programa">Programa</button>
+      <button type="button" data-go="biblioteca">Livros</button>
+      <button type="button" data-go="ajustes">Ajustes</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{background:radial-gradient(circle,var(--bg) 3.3px,transparent 3.9px) -6px -6px/12px 12px,var(--stamp);padding:9px;border-radius:3px;color:var(--stamp-ink)}
+.hero > .in{position:relative;overflow:hidden;background:var(--stamp);border:1px solid color-mix(in srgb,var(--stamp-ink) 35%,transparent);padding:16px 16px 14px}
+.hero .sprig{position:absolute;right:-14px;top:-18px;width:96px;height:96px;color:color-mix(in srgb,var(--stamp-ink) 38%,transparent);pointer-events:none}
+.hero h2{font-family:var(--display);font-weight:500;font-size:40px;line-height:1;margin:0 0 2px;letter-spacing:-.01em;position:relative}
+.hero h2 em{font-style:italic;color:var(--hot);font-weight:400;font-size:.62em}
+.hero .sub{color:color-mix(in srgb,var(--stamp-ink) 80%,transparent);margin:8px 0 12px;font-weight:500;position:relative;max-width:34ch}
+.hero .sub b{color:var(--stamp-ink)}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.kpi{background:var(--bg);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.kpi b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hero .kpi{background:color-mix(in srgb,var(--stamp-ink) 12%,transparent);color:color-mix(in srgb,var(--stamp-ink) 82%,transparent)}
+.hero .kpi b{color:var(--stamp-ink)}
+.elapsed{margin-top:14px;position:relative}
+.elapsed .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--stamp-ink) 80%,transparent)}
+.bar{height:7px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar.ok i{background:var(--ok)}
+.hero .bar{background:color-mix(in srgb,var(--stamp-ink) 16%,transparent)}
+.hero .bar i{background:var(--hot)}
+.section-title{font-family:var(--display);font-weight:500;font-size:24px;margin:8px 0 0;letter-spacing:-.01em}
+.mlabel{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
+.trk{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--ok)}
+.trk.B{border-left-color:var(--accent)}
+.trk h3{font-family:var(--display);font-weight:500;font-size:21px;line-height:1.2;margin:0}
+.meta{margin:0;font-size:14px;color:var(--muted)}
+.hrs{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hrs .big{font-family:var(--display);font-size:30px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.hrs .big small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:500}
+.steppers{display:flex;gap:6px}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:700;font-size:15px;background:var(--accent);color:var(--surface);min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn.block{width:100%}
+.btn.small{padding:8px 12px;font-size:14px;min-height:40px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.checks{display:flex;flex-direction:column}
+.ck{display:flex;gap:10px;align-items:flex-start;text-align:left;border:0;background:transparent;padding:9px 0;font-size:15px;border-bottom:1px dashed var(--line);width:100%}
+.ck:last-child{border-bottom:0}
+.ck .box{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--muted);margin-top:1px}
+.ck.on .box{background:var(--ok);border:1.5px solid var(--ok);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBF6EC' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:15px;background-position:center;background-repeat:no-repeat}
+.ck.on .t{color:var(--muted);text-decoration:line-through}
+.ck small{display:block;color:var(--muted);font-size:12px;text-decoration:none}
+.ck a{position:relative;z-index:1}
+.tlwrap{position:relative;height:150px}
+.tlwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.tlwrap svg g[data-k]{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:5px}
+</style>
+
+<style>
+.search{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 14px}
+.search input{flex:1;border:0;background:transparent;height:46px;font-size:16px;outline:none}
+.mods{display:flex;flex-direction:column;gap:10px}
+.mod{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-align:left;width:100%}
+.mod.now{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
+.num{font-family:var(--display);font-weight:500;font-size:16px;width:44px;height:44px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;border-radius:58% 42% 55% 45% / 50% 60% 40% 50%}
+.mod.B .num{background:var(--accent-soft);color:var(--accent)}
+.mod.done .num{background:var(--ok);color:var(--surface)}
+.mod b{display:block;font-family:var(--display);font-weight:500;font-size:17px;line-height:1.2}
+.mod small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.mod .bar{margin-top:7px;height:5px}
+.chip{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--bg);color:var(--muted)}
+.chip.go{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:9px 4px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ok);color:var(--surface)}
+.hit{display:block;text-align:left;width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:10px 0}
+.hit b{font-family:var(--display);font-weight:500}
+.hit p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.hit mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 2px}
+</style>
+
+<style>
+.back{border:0;background:transparent;color:var(--accent);font-weight:700;padding:6px 0;font-size:15px;text-align:left;align-self:flex-start}
+.rhead h2{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.08;margin:4px 0 6px;letter-spacing:-.01em}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;position:sticky;top:var(--hh,110px);z-index:10;background:var(--bg);border-bottom:1px dashed var(--line);margin:0 -16px;padding:8px 16px}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.doc{font-size:16.5px;line-height:1.62}
+.doc h2{font-family:var(--display);font-weight:500;font-size:24px;line-height:1.15;margin:28px 0 8px;letter-spacing:-.01em;scroll-margin-top:calc(var(--hh,110px) + 64px)}
+.doc h3{font-family:var(--display);font-weight:500;font-size:19px;margin:20px 0 6px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{padding-left:22px;margin:0 0 12px}
+.doc li{margin:4px 0}.doc li p{margin:0}
+.doc li::marker{color:var(--accent)}
+.doc strong{font-weight:700}
+.doc .tbl{overflow-x:auto;margin:6px 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.doc th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+.doc td,.doc th{padding:9px 10px;border-bottom:1px dashed var(--line);vertical-align:top;min-width:110px}
+.doc td:first-child,.doc th:first-child{min-width:70px}
+.doc tr:last-child td{border-bottom:0}
+.doc td p,.doc th p{margin:0}
+.doc pre.code{background:var(--stamp);color:var(--stamp-ink);border-radius:14px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:6px 0 16px}
+.doc pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.doc .tex{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:12px;margin:6px 0 16px;overflow-x:auto;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.doc .tex.ok{font-family:inherit;font-size:16px}
+.doc a{word-break:break-word}
+.doc .tlwrap{margin:4px 0 18px}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.form input[type=date]{height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;font-size:17px;color:var(--ink)}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:5px}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px dashed var(--muted);background:transparent;font-weight:700;font-size:14px;padding:0}
+.dots button.on{background:var(--ok);border:1.5px solid var(--ok);color:var(--surface)}
+.rub{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rub:last-child{border-bottom:0}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px dashed var(--line);background:var(--bg);border-radius:14px;padding:12px;margin-bottom:8px}
+.opt.on{border:1.5px solid var(--ok);background:var(--ok-soft)}
+.opt b{font-family:var(--display);font-weight:500;font-size:17px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:40;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<div class="wrap"><main id="app"><div class="card"><p class="note">Carregando o curso…</p></div></main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script>
+{
+const BL={A:'A · Inteligência',B:'B · Negócios',C:'C · Dados',D:'D · Gestão',E:'Eletiva'};
+const MODS=[
+{k:'m01',t:'A',b:'A',s:1,e:5,h:24,n:'Inteligência de mercado: conceitos, ciclo e ética',q:'O que é inteligência, para quem ela serve e como se produz?',r:['Revista Inteligência Competitiva (RIC)','https://ric.emnuvens.com.br/'],a:'O mapa de KITs e o plano de coleta.',aa:['Qual a diferença entre um clipping e um produto de inteligência? Dê um exemplo de cada sobre o mesmo fato.','Por que o planejamento é a etapa mais importante do ciclo? O que acontece quando ela é pulada?','Quais são as três categorias de KITs? Escreva um KIT de cada para o seu setor.','Uma notícia repetida por cinco portais conta como cinco fontes? Por quê?','Cite três práticas de coleta que são antiéticas ou ilegais e a alternativa legítima para cada.','Em que situação a troca de dados com um concorrente em uma associação setorial vira risco antitruste?']},
+{k:'m02',t:'A',b:'A',s:6,e:11,h:28,n:'Pensamento analítico e técnicas estruturadas',q:'Como pensar melhor sob incerteza e evitar vieses?',r:['Psychology of Intelligence Analysis (CIA)','https://www.cia.gov/resources/csi/static/Pyschology-of-Intelligence-Analysis.pdf'],a:'A matriz ACH comentada e o registro de previsões.',aa:['Por que, na ACH, buscamos a hipótese com menos inconsistências e não a com mais consistências?','O que é uma evidência sem valor diagnóstico? Dê um exemplo.','Explique a diferença entre probabilidade e nível de confiança.','Qual o Brier score de quem previu 80% para três eventos que ocorreram e 80% para um que não ocorreu?','Desenhe uma árvore MECE para "Por que nossa receita caiu 10% no trimestre?".','O que é espelhamento e como o red team ajuda a evitá-lo?']},
+{k:'m03',t:'A',b:'A',s:12,e:18,h:36,n:'Estratégia e análise competitiva',q:'Onde está a vantagem competitiva e como os rivais vão reagir?',r:['FGV — cursos gratuitos de Estratégia e Negócios','https://educacao-executiva.fgv.br/cursos/gratuitos'],a:'O perfil de concorrente e o relatório do war game.',aa:['Por que eficiência operacional não é estratégia, segundo Porter?','Calcule o HHI de um mercado com participações de 50%, 25%, 15% e 10%. Como ele se classifica?','Dê um exemplo de contraposicionamento no seu setor.','Quais são os quatro cantos de Porter? Qual deles é mais difícil de levantar e por quê?','Transforme uma SWOT de lista em três estratégias TOWS.','Por que mercados de dois lados exigem análise dos dois lados ao mesmo tempo?']},
+{k:'m04',t:'A',b:'A',s:19,e:25,h:36,n:'Pesquisa de mercado quali e quanti',q:'Como ouvir e medir o consumidor com rigor?',r:['Biblioteca EPIC (etnografia em negócios)','https://epicpeople.org/library'],a:'O relatório quali e o desenho do estudo quanti (questionário, amostra e plano de análise).',aa:['Quando usar grupo focal e quando usar entrevista em profundidade?','Calcule o tamanho de amostra para ±4 pontos com 95% de confiança.','Por que a margem de erro clássica não vale, em sentido estrito, para painéis opt-in?','Qual a diferença entre o que o conjoint e o Van Westendorp medem?','O que é saturação teórica e como você a reconhece na prática?','Reescreva sem viés: "Você concorda que o Pix é mais prático que o dinheiro?"']},
+{k:'m05',t:'A',b:'B',s:26,e:32,h:36,n:'Finanças, economia e modelos de negócio',q:'Como uma empresa gera valor e onde está o dinheiro?',r:['Aulas gratuitas de Aswath Damodaran (NYU)','https://pages.stern.nyu.edu/~adamodar/New_Home_Page/regularclass.htm'],a:'O modelo de unit economics com análise de sensibilidade.',aa:['Por que lucro e caixa podem divergir? Dê dois exemplos.','Qual a diferença entre ROE e ROIC, e quando cada um é mais útil?','Calcule o LTV de um cliente com margem de R$ 15 por mês e churn de 5% ao mês.','Custos fixos de R$ 6.000 por mês, receita de R$ 4 e custo variável de R$ 1,50 por transação: qual o ponto de equilíbrio?','Por que, com Selic alta, projetos de payback longo ficam menos atrativos?','Como você estimaria a receita de um concorrente de capital fechado?']},
+{k:'m06',t:'A',b:'B',s:33,e:38,h:32,n:'Dimensionamento de mercado e cenários',q:'Qual o tamanho da oportunidade e quais futuros são plausíveis?',r:['Futures Toolkit (Governo do Reino Unido)','https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html'],a:'O estudo de dimensionamento com cenários e o painel de indicadores.',aa:['Qual a diferença entre SAM e SOM? Dê um exemplo numérico.','O que fazer quando top-down e bottom-up divergem em 60%?','Explique p e q no modelo de Bass. Como seria um produto com q muito alto?','Por que "otimista, base e pessimista" não são cenários no sentido estratégico?','O que torna uma estratégia robusta?','Proponha dois indicadores que sinalizem cada um dos quatro cenários do exemplo.']},
+{k:'m15',t:'A',b:'D',s:39,e:43,h:24,n:'Gestão da área de inteligência de mercado',q:'Como organizar, priorizar e provar o valor da área?',r:['ICD 203 — Analytic Standards (ODNI)','https://www.dni.gov/files/documents/ICD/ICD-203.pdf'],a:'O playbook.',aa:['Quais são os seis fatores-chave de um programa de IM segundo Hedin e coautores?','Por que o formulário de entrada pergunta o prazo da decisão, e não o da entrega?','Como você defenderia uma demanda recusada diante de um diretor insatisfeito?','Cite três critérios do ICD 203 e como verificaria cada um num estudo.','Qual a diferença entre métricas de uso e de impacto?','Em que nível de maturidade está a sua área hoje, e qual a evidência?']},
+{k:'e1',t:'A',b:'E',s:44,e:46,h:16,n:'Eletiva: dinheiro e meios de pagamento',q:'Como as pessoas pagam, e por que o dinheiro em espécie persiste?',r:['Estatísticas de Meios de Pagamento (BCB)','https://dadosabertos.bcb.gov.br/dataset/estatisticas-meios-pagamentos'],a:'O painel e o ensaio, unindo dado e teoria social.',aa:['Qual a diferença entre MDR e tarifa de intercâmbio?','Descreva o ciclo do dinheiro em espécie e onde estão seus principais custos.','O que é earmarking, segundo Zelizer? Dê um exemplo do cotidiano brasileiro.','Explique "repertórios monetários" e como isso muda uma pesquisa de meios de pagamento.','Por que as estatísticas oficiais não medem diretamente o uso de dinheiro no comércio?']},
+{k:'m08',t:'B',b:'C',s:1,e:8,h:40,n:'SQL, Python e engenharia de dados para analistas',q:'Como coletar, limpar e organizar dados de forma reprodutível?',r:['Python for Data Analysis, 3ª ed. (online)','https://wesmckinney.com/book/'],a:'O repositório do data mart, com README e testes.',aa:['Qual a ordem lógica de execução de uma consulta SQL?','Escreva uma consulta que encontre municípios com mais de 50 mil habitantes e nenhum ponto.','Qual a diferença entre uma função de agregação com GROUP BY e uma função de janela?','O que é granularidade de uma tabela fato e por que é a primeira decisão do modelo?','Por que ler o código IBGE como texto?','Cite três testes de qualidade que você rodaria em uma base mestre de pontos.']},
+{k:'m07',t:'B',b:'C',s:9,e:15,h:36,n:'Estatística e probabilidade para decisão',q:'Quanto posso confiar neste número?',r:['OpenIntro Statistics (PDF gratuito)','https://www.openintro.org/book/os/'],a:'Um notebook com a análise e um resumo executivo de uma página.',aa:['Defina corretamente o p-valor. Cite duas interpretações erradas comuns.','Por que reportar a mediana do valor de saque, e não a média?','Refaça o exemplo de fraude com prevalência de 5%. O que muda?','O que significa um coeficiente de 0,8 em uma regressão log-log de transações contra renda?','Explique a regressão à média a um gestor que comemora a melhora dos piores pontos.','Quando usar bootstrap em vez de fórmulas?']},
+{k:'m09',t:'B',b:'C',s:16,e:21,h:28,n:'Visualização, BI e comunicação executiva',q:'Como fazer o decisor entender e agir?',r:['Fundamentals of Data Visualization','https://clauswilke.com/dataviz/'],a:'O antes e depois dos gráficos, o memorando e o dashboard.',aa:['Por que barras alinhadas são mais precisas que uma pizza?','Qual a diferença entre um título descritivo e um título de ação? Escreva um par.','Monte uma abertura SCQA para um estudo que você fez recentemente.','Quando usar escala logarítmica?','O que falta em um KPI apresentado sem referência?','Por que medidas em DAX são preferidas a colunas calculadas?']},
+{k:'m10',t:'B',b:'C',s:22,e:29,h:40,n:'Machine learning e analytics de cliente',q:'Quem vai comprar, sair ou valer mais?',r:['ISLP — Introduction to Statistical Learning (Python)','https://www.statlearning.com/'],a:'O notebook documentado e um "cartão do modelo" de uma página.',aa:['Dê dois exemplos de vazamento de dados em um modelo de churn.','Por que dividir pelo tempo em vez de aleatoriamente?','Quando PR-AUC é melhor que ROC-AUC?','Qual a diferença entre propensão e uplift? Por que isso importa para o ROI de campanhas?','Por que o churn é mal definido em negócios não contratuais, e como o BG/NBD contorna isso?','Cite três vieses de um score de potencial treinado só com os pontos atuais.']},
+{k:'m11',t:'B',b:'C',s:30,e:34,h:24,n:'Séries temporais e previsão',q:'O que vai acontecer nos próximos meses?',r:['Forecasting: Principles and Practice, the Pythonic Way','https://otexts.com/fpppy/'],a:'O notebook e o gráfico em leque com a nota executiva.',aa:['Por que a previsão sazonal ingênua é um referencial obrigatório?','O que significa um MASE de 0,85?','Quando usar tendência amortecida?','Como tratar a quebra estrutural causada pelo lançamento do Pix?','Por que previsões por região feitas separadamente não somam o total, e como resolver isso?','Qual a diferença entre previsão, meta e plano?']},
+{k:'m12',t:'B',b:'C',s:35,e:40,h:28,n:'Inferência causal e experimentação',q:'Isso causou aquilo? Qual foi o efeito da ação?',r:['Causal Inference for the Brave and True','https://matheusfacure.github.io/python-causality-handbook/landing-page.html'],a:'O plano de experimento e a avaliação quase-experimental.',aa:['Explique o problema fundamental da inferência causal.','Por que controlar um colisor cria viés? Dê um exemplo de negócio.','Seu teste precisa detectar δ = 2 transações, com σ = 20. Quantas unidades por grupo?','O que é a hipótese de tendências paralelas e como verificá-la?','Quando usar controle sintético em vez de DiD?','Por que o pareamento por escore de propensão não resolve confundidores não observados?']},
+{k:'m13',t:'B',b:'C',s:41,e:46,h:32,n:'Geoanálise e geomarketing',q:'Onde estão a demanda, a concorrência e o melhor ponto?',r:['Geographic Data Science with Python','https://geographicdata.science/book/'],a:'O estudo de expansão da cidade, com mapas e o notebook.',aa:['Por que não se calcula um buffer de 1 km em EPSG:4674?','Qual a vantagem da isócrona sobre o raio para serviços de conveniência?','No modelo de Huff, o que acontece com a área de influência quando β aumenta?','O que um aglomerado "alto-baixo" no LISA significa para o negócio?','Explique o MAUP com um exemplo do seu setor.','Qual a diferença entre os problemas de p-mediana e de máxima cobertura?']},
+{k:'m14',t:'B',b:'C',s:47,e:52,h:28,n:'Texto, web, social listening e IA generativa',q:'O que as pessoas estão dizendo, e como usar LLMs com rigor?',r:['Hugging Face Learn (cursos de NLP e LLMs)','https://huggingface.co/learn'],a:'O relatório e a comparação de classificadores.',aa:['Em que ordem você deve buscar fontes de dados da web, e por quê?','O que o TF-IDF mede e para que serve em inteligência competitiva?','Descreva o protocolo de validação de um classificador por LLM.','O que é RAG e que problema ele reduz?','Por que o social listening não mede proporções da população?','Que cuidados de LGPD se aplicam a dados públicos de redes sociais?']}
+];
+const PI={k:'pi',t:'A',s:47,e:52,h:32,n:'Projeto integrador'};
+const BY=Object.fromEntries(MODS.map(m=>[m.k,m]));BY.pi=PI;
+const STEPS=['Ler a apostila','Fazer o recurso gratuito principal','Fazer o exercício aplicado','Produzir o artefato de portfólio','Responder a autoavaliação'];
+const CRIT=['Respondo às perguntas sem consultar','Explico o conceito central a um colega não técnico em 5 minutos','Apliquei a técnica a um problema real do meu trabalho'];
+const MS=[{w:13,it:['Briefing de inteligência com KITs e análise de hipóteses concorrentes (M01–M02)','Notebook exploratório com dados públicos (M08)']},{w:26,it:['Perfil completo de concorrente (M03)','Relatório de pesquisa com amostra e questionário desenhados por você (M04)','Análise estatística (M07)','Dashboard (M09)']},{w:39,it:['Modelo de unit economics (M05)','Dimensionamento de mercado com cenários (M06)','Modelo preditivo documentado (M10)','Previsão com intervalo (M11)']},{w:52,it:['Projeto integrador apresentado como relatório executivo','Playbook da área de IM (M15)','Artefatos de M12 a M14']}];
+const TEMAS=[['Plano de expansão geográfica','Recomendado: onde abrir os próximos pontos de atendimento em 24 meses. Usa M03, M06, M10, M11, M12 e M13 de uma vez.'],['Entrada em novo segmento ou produto','Vale lançar o produto X para o público Y? Pesquisa quali e quanti, pricing, TAM/SAM/SOM, unit economics e cenários.'],['Sistema de monitoramento competitivo','Radar automatizado de concorrentes e sinais: coleta web, social listening, classificação por LLM, painel e rito de disseminação.']];
+const ENT=['Briefing de uma página: decisor, decisão, pergunta-chave, hipóteses e critério de sucesso','Repositório reprodutível: código SQL e Python, dicionário de dados e README','Relatório executivo de até 10 páginas, em pirâmide','Apresentação de 15 minutos e um painel ou mapa interativo','Nota metodológica: limitações, vieses, nível de confiança e o que mudaria a recomendação'];
+const RUB=[['Relevância','A pergunta está ligada a uma decisão real, com dono e prazo.'],['Rigor','Os métodos são adequados, as premissas estão explícitas e a incerteza está quantificada.'],['Triangulação','Há pelo menos três fontes independentes, e as divergências são explicadas.'],['Reprodutibilidade','Outra pessoa roda o código e chega ao mesmo número.'],['Comunicação','O decisor entende a recomendação em dois minutos.'],['Ação','A recomendação é específica, tem próximos passos e indicadores de acompanhamento.']];
+const DOC='https://claude.ai/artifact/VjYVvd3o19U7KXTXksxtTc';
+const INART=!!(window.claude&&window.claude.use);
+const KEY='estudo-im';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fh=x=>(Math.round(x*10)/10).toLocaleString('pt-BR')+' h';
+const fn=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fd=d=>d.getDate()+' '+MES[d.getMonth()];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const CODE=k=>k==='pi'?'PI':k.toUpperCase();
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const SPRIG='<svg class="sprig" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M6 28C10 18 16 10 27 4"/><path d="M14 16c-5-1-8-5-7-9 5 1 8 5 7 9z"/><path d="M19 11c1-5 5-7 9-6-1 5-5 7-9 6z"/><circle cx="22" cy="20" r="3.4" fill="currentColor" stroke="none"/><path d="M17 17c2 1 3 2 4 3"/></svg>';
+
+const blank=()=>({v:2,start:'2026-12-07',st:{},hrs:{},rit:{},ms:{},pi:{tema:0,e:[],r:[]},pos:{},theme:'auto'});
+const fix=o=>{const b=blank(),r=Object.assign(b,o||{});['st','hrs','rit','ms','pos'].forEach(k=>{if(!r[k]||typeof r[k]!=='object')r[k]={}});if(!r.pi||typeof r.pi!=='object')r.pi=b.pi;['e','r'].forEach(k=>{if(!Array.isArray(r.pi[k]))r.pi[k]=[]});return r};
+let S=blank();
+try{const raw=localStorage.getItem(KEY)||localStorage.getItem('painel-im');if(raw)S=fix(JSON.parse(raw))}catch(e){}
+let C=null,mode='local',ref=null;
+
+const ms=k=>S.st[k]||(S.st[k]={s:[],q:[],c:[],n:''});
+const wkDate=w=>{const d=parse(S.start);d.setDate(d.getDate()+(w-1)*7);return d};
+const curWeek=()=>Math.floor((today()-parse(S.start))/864e5/7)+1;
+const dayFrac=()=>{const d=Math.floor((today()-parse(S.start))/864e5);return((d%7)+7)%7/7};
+const modHours=k=>Object.values(S.hrs[k]||{}).reduce((a,b)=>a+b,0);
+const weekHours=(w,t)=>Object.keys(BY).filter(k=>!t||BY[k].t===t).reduce((a,k)=>a+((S.hrs[k]||{})[w]||0),0);
+const totalHours=()=>Object.keys(S.hrs).reduce((a,k)=>a+modHours(k),0);
+const frac=k=>{if(k==='pi')return S.pi.e.filter(Boolean).length/ENT.length;const m=ms(k);return(m.s.filter(Boolean).length+m.c.filter(Boolean).length)/8};
+const status=k=>{const f=frac(k);if(f>=1)return['Concluído','ok'];if(f>0||modHours(k)>0)return['Em andamento','go'];return['Não iniciado','']};
+const sched=(w,t)=>(t==='A'&&w>=47)?PI:MODS.find(m=>m.t===t&&w>=m.s&&w<=m.e);
+const wk=()=>clamp(curWeek(),1,52);
+
+/* ---------- salvar ---------- */
+let timer=null,writing=false,again=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(push,700)}
+async function push(){if(!ref)return;if(writing){again=true;return}writing=true;
+  try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='unavailable')setTimeout(push,1500);else{mode='local';ref=null;pill()}}
+  writing=false;if(again){again=false;push()}}
+function pill(t){const p=$('status');p.textContent=t||(mode==='conta'?'Na nuvem':'Neste aparelho');p.classList.toggle('cloud',mode==='conta')}
+let tt=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
+function theme(){const r=document.documentElement;if(S.theme==='light'||S.theme==='dark')r.dataset.theme=S.theme;else if(!INART)delete r.dataset.theme}
+
+/* ---------- cronograma ---------- */
+function drawTL(){const svg=$('tl');if(!svg)return;const W=svg.clientWidth;if(!W)return;const n=W<520;
+  const L=n?22:66,R=8,top=26,lh=40,gap=12,yA=top,yB=top+lh+gap,u=(W-L-R)/52,X=w=>L+(w-1)*u;let o='';
+  [13,26,39,52].forEach((t,i)=>{const x=X(t+1);o+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${yB+lh+8}" stroke="var(--muted)" stroke-opacity=".6" stroke-dasharray="3 4"/><text x="${i===3?x:x}" y="${yB+lh+22}" font-size="11" text-anchor="${i===3?'end':'middle'}" fill="var(--muted)">${n?'M'+(i+1):i===3?'entrega final':'marco '+(i+1)}</text>`});
+  [1,13,26,39,52].forEach(t=>{o+=`<text x="${t===52?W-R:t===1?L:X(t)+u/2}" y="${top-9}" font-size="11" text-anchor="${t===52?'end':t===1?'start':'middle'}" fill="var(--muted)">${n?t:'sem. '+t}</text>`});
+  o+=`<text x="0" y="${yA+lh/2+5}" font-size="13" font-weight="700" fill="var(--ok)">${n?'A':'Trilha A'}</text><text x="0" y="${yB+lh/2+5}" font-size="13" font-weight="700" fill="var(--accent)">${n?'B':'Trilha B'}</text>`;
+  [...MODS,PI].forEach(m=>{const y=m.t==='A'?yA:yB,c=m.k==='pi'?'var(--plum)':m.t==='A'?'var(--ok)':'var(--accent)',x=X(m.s)+1.5,w=X(m.e+1)-X(m.s)-3,f=frac(m.k),fs=n?9.5:11.5;
+    const lab=m.k==='pi'?'PI':n?m.k.toUpperCase().replace('M0','M'):m.k.toUpperCase();
+    o+=`<g data-go="${m.k==='pi'?'programa':m.k}" role="button" tabindex="0" aria-label="${esc(m.n)}: ${Math.round(f*100)}% concluído"><rect x="${x}" y="${y}" width="${w}" height="${lh}" rx="8" fill="var(--surface)" stroke="${c}" stroke-width="1.3" stroke-dasharray="${f>0?'':'4 3'}"/>`+
+    (f>0?`<rect x="${x}" y="${y}" width="${Math.max(3,w*f)}" height="${lh}" rx="8" fill="${c}" fill-opacity=".35"/>`:'')+
+    (w>=fs*2.1?`<text x="${x+w/2}" y="${y+lh/2+4}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="var(--ink)">${lab}</text>`:'')+`</g>`});
+  const w=curWeek();if(w>=1&&w<=52){const x=X(w)+dayFrac()*u;o+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${yB+lh+4}" stroke="var(--hot)" stroke-width="2.5"/><circle cx="${x}" cy="${top-4}" r="4" fill="var(--hot)"/>`}
+  svg.innerHTML=o}
+const TL=`<div class="tlwrap"><svg id="tl" role="img" aria-label="Cronograma de 52 semanas, duas trilhas"></svg></div><div class="legend"><span><i style="background:var(--ok)"></i>Trilha A</span><span><i style="background:var(--accent)"></i>Trilha B</span><span><i style="background:var(--plum)"></i>Projeto integrador</span><span><i style="background:var(--hot);width:3px"></i>hoje</span></div>`;
+const ro=new ResizeObserver(()=>drawTL());
+
+/* ---------- peças ---------- */
+const ck=(attr,on,label,sub)=>`<button type="button" class="ck${on?' on':''}" ${attr}><span class="box"></span><span><span class="t">${label}</span>${sub?`<small>${sub}</small>`:''}</span></button>`;
+const steppers=k=>`<div class="steppers"><button type="button" class="btn ghost small" data-log="${k}:-0.5" aria-label="Tirar meia hora">−½</button><button type="button" class="btn ghost small" data-log="${k}:0.5">+½ h</button><button type="button" class="btn small" data-log="${k}:1">+1 h</button></div>`;
+function nextStep(k){const st=ms(k);let i=STEPS.findIndex((_,j)=>!st.s[j]);return i}
+
+/* ---------- Hoje ---------- */
+function vHoje(){const w=curWeek(),ww=wk(),A=sched(ww,'A'),B=sched(ww,'B'),tot=totalHours(),done=MODS.filter(m=>frac(m.k)>=1).length;
+  const end=wkDate(ww);end.setDate(end.getDate()+6);
+  const exp=w<1?0:Math.min(52,w-1+dayFrac())*10,diff=tot-exp;
+  const pace=w<1?'a começar':Math.abs(diff)<2.5?'em dia':diff>0?'+'+fh(diff):'−'+fh(-diff);
+  const wh=weekHours(ww);
+  let h=`<section class="hero"><div class="in">${SPRIG}<span class="mlabel" style="color:color-mix(in srgb,var(--stamp-ink) 75%,transparent)">${w<1?'O curso começa em '+fd(parse(S.start)):fd(wkDate(ww))+' a '+fd(end)}</span>
+  <h2>${w<1?'Quase lá':w>52?'Curso concluído':'Semana '+ww} <em>${w<1||w>52?'':'de 52'}</em></h2>
+  <p class="sub">Nesta semana: <b>${CODE(A.k)}</b> na trilha A e <b>${CODE(B.k)}</b> na trilha B.</p>
+  <div class="kpis"><span class="kpi"><b>${fh(tot)}</b> de 520 h</span><span class="kpi"><b>${done}</b> de 16 módulos</span><span class="kpi">ritmo <b>${pace}</b></span></div>
+  <div class="elapsed"><div class="row"><span>Horas da semana</span><span>${fn(wh)} de 10 h</span></div><div class="bar"><i style="width:${Math.min(100,wh*10)}%"></i></div></div></div></section>`;
+  [A,B].forEach(m=>{const t=m.t,wt=weekHours(ww,t);
+    h+=`<section class="card trk ${t}"><span class="mlabel">Trilha ${t} · ${t==='A'?'inteligência, negócios e gestão':'dados'}</span><h3>${CODE(m.k)} · ${esc(m.n)}</h3><p class="meta">Semanas ${m.s} a ${m.e} · ${fh(modHours(m.k))} de ${m.h} h no módulo</p>
+    <div class="hrs"><span class="big">${fn(wt)} <small>de 5 h nesta semana</small></span>${steppers(m.k)}</div><div class="bar${t==='A'?' ok':''}"><i style="width:${Math.min(100,wt*20)}%"></i></div>`;
+    if(m.k==='pi'){h+=`<button type="button" class="btn block" data-go="programa" data-seg="prog:pi">Abrir o projeto integrador</button>`}
+    else{const i=nextStep(m.k);if(i>=0)h+=`<div><span class="mlabel">Próxima etapa</span>${ck(`data-step="${m.k}:${i}"`,false,STEPS[i],i===1?esc(m.r[0]):i===3?esc(m.a):'')}</div>`;
+      const p=S.pos[m.k]||0;h+=`<button type="button" class="btn block${t==='B'?'':' ok'}" data-go="${m.k}" ${p>.03?'data-resume="1"':''}>${p>.03?'Continuar a apostila · '+Math.round(p*100)+'% lida':'Abrir a apostila'}</button>`}
+    h+=`</section>`});
+  h+=`<h3 class="section-title">Cronograma</h3><section class="card">${TL}</section>`;
+  const q=Math.ceil(ww/13),d=today();
+  const R=[['w'+ww,'Clipping pessoal de 30 min: três sinais e um "e daí?" para cada','semanal'],['f'+ww,'1 h de leitura de campo','semanal'],['m'+d.getFullYear()+pad(d.getMonth()+1),'Caso reverso: reconstruir a inteligência por trás de uma decisão pública','mensal'],['q'+q,'Revisar as previsões registradas e calcular o Brier score','trimestral'],['y1','Publicar um texto longo ou dar uma palestra sobre um método','anual']];
+  h+=`<h3 class="section-title">Rituais</h3><section class="card"><div class="checks">${R.map(([k,t,p])=>ck(`data-rit="${k}"`,S.rit[k],t,p)).join('')}</div></section>`;
+  const nm=MS.find(x=>x.w>=ww)||MS[3],nd=nm.it.filter((_,i)=>S.ms[nm.w+'-'+i]).length;
+  h+=`<section class="card"><span class="mlabel">Próximo marco · semana ${nm.w} · até ${fd((()=>{const x=wkDate(nm.w);x.setDate(x.getDate()+6);return x})())}</span><p style="margin:4px 0 10px"><b style="font-family:var(--display);font-size:24px;font-weight:500">${nd} de ${nm.it.length}</b> artefatos prontos</p><button type="button" class="btn ghost block" data-go="programa" data-seg="prog:marcos">Ver os marcos</button></section>`;
+  return h}
+
+/* ---------- Módulos ---------- */
+let filt='all',qstr='';let TXT=null;
+function vModulos(){let h=`<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar em todo o curso" value="${esc(qstr)}" autocomplete="off" aria-label="Buscar em todo o curso"></label><div id="res"></div>`;
+  h+=`<div class="seg" role="group" aria-label="Filtro">${[['all','Todos'],['A','Trilha A'],['B','Trilha B'],['go','Em curso']].map(([k,t])=>`<button type="button" data-seg="filt:${k}" aria-pressed="${filt===k}">${t}</button>`).join('')}</div><div class="mods">`;
+  const ww=wk();
+  h+=[...MODS].sort((a,b)=>a.s-b.s||a.t.localeCompare(b.t)).filter(m=>filt==='all'||filt===m.t||(filt==='go'&&status(m.k)[1]==='go')).map(m=>{const[sl,sc]=status(m.k),f=frac(m.k),now=ww>=m.s&&ww<=m.e;
+    return `<button type="button" class="mod ${m.t}${sc==='ok'?' done':''}${now?' now':''}" data-go="${m.k}"><span class="num">${CODE(m.k).replace('M','')}</span><span><b>${esc(m.n)}</b><small>${CODE(m.k)} · Trilha ${m.t} · sem. ${m.s}–${m.e} · ${fh(modHours(m.k))} de ${m.h} h</small><span class="bar${m.t==='A'?' ok':''}"><i style="width:${f*100}%"></i></span></span><span class="chip ${sc}">${now&&sc!=='ok'?'Agora':sl}</span></button>`}).join('')+`</div>`;
+  return h}
+function searchIdx(){if(TXT||!C)return;TXT={};const d=document.createElement('div');for(const k in C){d.innerHTML=C[k].html;TXT[k]={raw:d.textContent.replace(/\s+/g,' '),title:k==='programa'?'Programa do curso':C[k].title}};TXT.apostilas&&delete TXT.apostilas}
+function results(){const el=$('res');if(!el)return;const q=qstr.trim();if(q.length<2||!C){el.innerHTML='';return}searchIdx();const nq=norm(q);let out=[],count=0;
+  for(const k in TXT){const raw=TXT[k].raw,nr=norm(raw);let i=nr.indexOf(nq),n=0;while(i>=0&&n<2){const a=Math.max(0,i-50),b=Math.min(raw.length,i+nq.length+70);
+      out.push(`<button type="button" class="hit" data-go="${k}" data-find="${esc(q)}"><b>${esc(TXT[k].title)}</b><p>${a>0?'…':''}${esc(raw.slice(a,i))}<mark>${esc(raw.slice(i,i+nq.length))}</mark>${esc(raw.slice(i+nq.length,b))}…</p></button>`);n++;count++;i=nr.indexOf(nq,i+nq.length)}}
+  el.innerHTML=`<section class="card"><span class="mlabel">${count?count+' trechos encontrados':'Nada encontrado para “'+esc(q)+'”'}</span>${out.slice(0,30).join('')}</section>`}
+
+/* ---------- Leitor do módulo ---------- */
+function toc(){return `<nav class="toc" id="toc" aria-label="Seções da apostila"></nav>`}
+function vMod(k){const m=BY[k],c=C&&C[k],st=ms(k),f=frac(k),a=wkDate(m.s),b=wkDate(m.e);b.setDate(b.getDate()+6);const p=S.pos[k]||0;
+  const title=c?c.title.replace(/^(M\d+|E1)\s*·\s*/,''):m.n;
+  let h=`<button type="button" class="back" data-go="modulos">‹ Módulos</button><div class="rhead"><span class="mlabel">${CODE(k)} · Trilha ${m.t} · ${BL[m.b]}</span><h2>${esc(title)}</h2><p class="meta">Semanas ${m.s} a ${m.e} · ${fd(a)} a ${fd(b)} · carga de ${m.h} h</p></div>`;
+  h+=`<section class="card"><div class="resume"><span class="mlabel">Seu progresso · ${Math.round(f*100)}%</span><span class="chip ${status(k)[1]}">${status(k)[0]}</span></div><div class="bar ok" style="margin:8px 0 6px"><i style="width:${f*100}%"></i></div>
+  <div class="checks">${STEPS.map((t,i)=>ck(`data-step="${k}:${i}"`,st.s[i],t,i===1?`<a href="${m.r[1]}" target="_blank" rel="noopener">${esc(m.r[0])}</a>`:i===3?esc(m.a):'')).join('')}</div>
+  <div class="hrs" style="margin-top:10px"><span class="big">${fn(modHours(k))} <small>de ${m.h} h registradas</small></span>${steppers(k)}</div>
+  ${p>.03?`<button type="button" class="btn block ghost" style="margin-top:10px" data-resume="1">Continuar de onde parei · ${Math.round(p*100)}%</button>`:''}</section>`;
+  h+=toc()+`<article class="doc" id="doc">${c?c.html:'<p class="note">O texto da apostila não carregou. Verifique a conexão e abra de novo.</p>'}</article>`;
+  h+=`<h3 class="section-title">Fechar o módulo</h3><section class="card"><span class="mlabel">Autoavaliação · marque o que você responde sem consultar</span><div class="checks">${m.aa.map((t,i)=>ck(`data-quiz="${k}:${i}"`,st.q[i],esc(t))).join('')}</div></section>
+  <section class="card"><span class="mlabel">Critérios de conclusão</span><div class="checks">${CRIT.map((t,i)=>ck(`data-crit="${k}:${i}"`,st.c[i],t)).join('')}</div></section>
+  <section class="card"><span class="mlabel" style="margin-bottom:6px">Anotações</span><textarea data-note="${k}" placeholder="Dúvidas, ideias para aplicar no trabalho, link do seu artefato…"></textarea></section>`;
+  return h}
+
+/* ---------- Programa ---------- */
+let prog='plano';
+function vPrograma(){let h=`<div class="seg" role="group" aria-label="Programa">${[['plano','Programa'],['marcos','Marcos'],['pi','Projeto']].map(([k,t])=>`<button type="button" data-seg="prog:${k}" aria-pressed="${prog===k}">${t}</button>`).join('')}</div>`;
+  if(prog==='plano'){const c=C&&C.programa;h+=`<div class="rhead"><span class="mlabel">Programa do curso</span><h2>${esc(c?c.title:'Programa do curso')}</h2></div>`+toc()+`<article class="doc" id="doc">${c?c.html.replace('<div class="tl-slot"></div>',TL):'<p class="note">O programa não carregou.</p>'}</article>`}
+  else if(prog==='marcos'){const ww=wk();h+=MS.map((m,j)=>{const n=m.it.filter((_,i)=>S.ms[m.w+'-'+i]).length,d=wkDate(m.w);d.setDate(d.getDate()+6);
+    return `<section class="card${(MS.find(x=>x.w>=ww)===m)?' trk':''}"><span class="mlabel">${j===3?'Entrega final':'Marco '+(j+1)} · semana ${m.w} · até ${fd(d)} de ${d.getFullYear()}</span><p style="margin:4px 0 8px"><b style="font-family:var(--display);font-size:24px;font-weight:500">${n} de ${m.it.length}</b> prontos</p><div class="bar ok"><i style="width:${n/m.it.length*100}%"></i></div><div class="checks" style="margin-top:6px">${m.it.map((t,i)=>ck(`data-ms="${m.w}-${i}"`,S.ms[m.w+'-'+i],t)).join('')}</div></section>`}).join('')}
+  else{const r=S.pi.r.filter(Boolean);
+    h+=`<section class="card"><span class="mlabel">Semanas 47 a 52 · 32 h · comece a juntar material no 2º trimestre</span><h3 class="section-title" style="margin:2px 0 10px">Tema</h3>${TEMAS.map(([t,d],i)=>`<button type="button" class="opt${S.pi.tema===i?' on':''}" data-tema="${i}"><span class="box" style="flex:none;width:20px;height:20px;border-radius:50%;border:1.5px ${S.pi.tema===i?'solid var(--ok);background:var(--ok)':'dashed var(--muted)'};margin-top:3px"></span><span><b>${t}</b><br><span class="note">${d}</span></span></button>`).join('')}</section>
+    <section class="card"><h3 class="section-title" style="margin:0 0 4px">Entregas obrigatórias</h3><div class="checks">${ENT.map((t,i)=>ck(`data-ent="${i}"`,S.pi.e[i],t)).join('')}</div></section>
+    <section class="card"><h3 class="section-title" style="margin:0 0 4px">Rubrica de autoavaliação</h3><p class="note">${r.length?'Média atual: <b>'+(r.reduce((a,b)=>a+b,0)/r.length).toLocaleString('pt-BR',{maximumFractionDigits:1})+'</b> em '+r.length+' de 6 critérios':'Dê uma nota de 1 a 5 em cada critério.'}</p>${RUB.map(([c,d],i)=>`<div class="rub"><b>${c}</b><span class="note">Nota 5: ${d}</span><div class="dots">${[1,2,3,4,5].map(v=>`<button type="button" class="${S.pi.r[i]===v?'on':''}" data-rub="${i}:${v}" aria-label="${c}: nota ${v}">${v}</button>`).join('')}</div></div>`).join('')}</section>`}
+  return h}
+
+/* ---------- Biblioteca ---------- */
+function vBiblio(){const c=C&&C.biblioteca;return `<div class="rhead"><span class="mlabel">Livros gratuitos e para comprar</span><h2>Biblioteca</h2></div>`+toc()+`<article class="doc" id="doc">${c?c.html:'<p class="note">A biblioteca não carregou.</p>'}</article>`}
+
+/* ---------- Ajustes ---------- */
+function vAjustes(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return `<section class="card form"><label>Início do curso (segunda-feira da semana 1)<input type="date" id="start" value="${S.start}"></label><p class="note" style="margin-top:8px">A semana 52 termina em ${(()=>{const d=wkDate(52);d.setDate(d.getDate()+6);return fd(d)+' de '+d.getFullYear()})()}.</p></section>
+  <section class="card"><span class="mlabel" style="margin-bottom:8px">Aparência</span><div class="seg">${[['auto','Automática'],['light','Clara'],['dark','Escura']].map(([k,t])=>`<button type="button" data-seg="theme:${k}" aria-pressed="${S.theme===k}">${t}</button>`).join('')}</div></section>
+  <section class="card"><span class="mlabel">Seus dados</span><p style="margin:4px 0 10px">${mode==='conta'?'Seu progresso fica salvo na sua conta Claude e aparece igual no computador e no celular.':INART?'Seu progresso está salvo só neste navegador.':'Seu progresso fica guardado neste aparelho. Faça um backup por semana e guarde no app Arquivos ou no iCloud Drive.'}</p>
+  <div class="row2"><button type="button" class="btn" id="export">${INART?'Copiar backup':'Exportar backup'}</button><label class="btn ghost" style="cursor:pointer">Importar arquivo<input type="file" id="importf" accept="application/json,.json,.txt" hidden></label></div>
+  <textarea id="io" style="margin-top:10px;min-height:80px" placeholder="Ou cole aqui o texto de um backup e toque em Restaurar."></textarea><button type="button" class="btn ghost block" id="restore" style="margin-top:8px">Restaurar do texto</button>
+  <p class="note" style="margin-top:8px">Para levar seu progresso entre o Claude e o app do iPhone, exporte o backup em um e importe no outro.</p></section>
+  ${!INART&&!standalone?`<section class="card"><span class="mlabel">Instalar no iPhone</span><p style="margin:4px 0 0">Abra este endereço no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. O app abre em tela cheia e funciona sem internet.</p></section>`:''}
+  <section class="card"><span class="mlabel">Documento original</span><p style="margin:4px 0 0">O conteúdo do app vem do <a href="${DOC}" target="_blank" rel="noopener">documento do curso</a>. Ele continua sendo o lugar para editar o texto.</p></section>`}
+
+/* ---------- roteador ---------- */
+const VIEWS=['hoje','modulos','programa','biblioteca','ajustes'];
+let view='hoje',key=null,findq=null,resumeNext=false;
+function route(keep){const h=(location.hash||'#hoje').slice(1);const y=window.scrollY;
+  if(BY[h]&&h!=='pi'){view='mod';key=h}else{view=VIEWS.includes(h)?h:'hoje';key=null}
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===(view==='mod'?'modulos':view))));
+  const app=$('app');app.innerHTML=view==='mod'?vMod(key):view==='modulos'?vModulos():view==='programa'?vPrograma():view==='biblioteca'?vBiblio():view==='ajustes'?vAjustes():vHoje();
+  ro.disconnect();const s=$('tl');if(s){ro.observe(s);drawTL()}
+  document.querySelectorAll('textarea[data-note]').forEach(t=>t.value=ms(t.dataset.note).n||'');
+  if(view==='modulos')results();
+  const doc=$('doc');if(doc){prep(doc)}
+  if(keep)window.scrollTo(0,y);else if(resumeNext&&key){resumeNext=false;requestAnimationFrame(()=>resume())}else if(findq&&doc){const q=norm(findq);findq=null;const el=[...doc.querySelectorAll('p,li,td,th,h2,h3,pre')].find(e=>norm(e.textContent).includes(q));if(el){el.scrollIntoView({block:'center'});el.style.background='var(--accent-soft)';setTimeout(()=>el.style.background='',2200)}else window.scrollTo(0,0)}else window.scrollTo(0,0)}
+function prep(doc){const tc=$('toc'),hs=[...doc.querySelectorAll('h2')];if(tc)tc.innerHTML=hs.map((x,i)=>`<a href="#" data-jump="${i}">${esc(x.textContent.replace(/^\d+\.\s*/,''))}</a>`).join('');if(tc&&!hs.length)tc.remove();tex(doc)}
+function tex(root){if(!window.katex)return;root.querySelectorAll('.tex:not(.ok)').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false});el.classList.add('ok')}catch(e){}})}
+function resume(){const p=S.pos[key]||0,doc=$('doc');if(!doc)return;const top=doc.getBoundingClientRect().top+scrollY,hgt=doc.offsetHeight-innerHeight*.5;window.scrollTo(0,top+p*hgt-120)}
+window.addEventListener('load',()=>{const d=$('doc');if(d)tex(d)});
+window.addEventListener('hashchange',()=>route());
+let posT=null;window.addEventListener('scroll',()=>{if(view!=='mod'||!key)return;const doc=$('doc');if(!doc)return;const top=doc.getBoundingClientRect().top+scrollY,hgt=doc.offsetHeight-innerHeight*.5;const p=clamp((scrollY+120-top)/hgt,0,1);
+  if(p>(S.pos[key]||0)+.01||p<(S.pos[key]||0)-.01){S.pos[key]=Math.round(p*100)/100;clearTimeout(posT);posT=setTimeout(save,2000)}},{passive:true});
+
+/* ---------- ações ---------- */
+function go(v){if(location.hash.slice(1)===v)route();else location.hash=v}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a[data-jump],g[data-go]');if(!b||e.target.closest('a[href^="http"]'))return;const d=b.dataset;let ch=false;
+  if(d.jump!=null){e.preventDefault();const h=$('doc').querySelectorAll('h2')[+d.jump];if(h)h.scrollIntoView({behavior:'smooth'});return}
+  if(d.seg){const[n,v]=d.seg.split(':');if(n==='filt')filt=v;else if(n==='prog')prog=v;else if(n==='theme'){S.theme=v;theme();ch=true}if(!d.go){if(ch)save();route(true);return}}
+  if(d.resume&&!d.go){resume();return}
+  if(d.go){if(d.find)findq=d.find;if(d.resume)resumeNext=true;go(d.go);return}
+  if(d.step){const[k,i]=d.step.split(':');ms(k).s[+i]=!ms(k).s[+i];ch=true}
+  else if(d.crit){const[k,i]=d.crit.split(':');ms(k).c[+i]=!ms(k).c[+i];ch=true}
+  else if(d.quiz){const[k,i]=d.quiz.split(':');ms(k).q[+i]=!ms(k).q[+i];b.classList.toggle('on');save();return}
+  else if(d.rit){S.rit[d.rit]=!S.rit[d.rit];ch=true}
+  else if(d.ms){S.ms[d.ms]=!S.ms[d.ms];ch=true}
+  else if(d.ent!=null){S.pi.e[+d.ent]=!S.pi.e[+d.ent];ch=true}
+  else if(d.tema!=null){S.pi.tema=+d.tema;ch=true}
+  else if(d.rub){const[i,v]=d.rub.split(':').map(Number);S.pi.r[i]=S.pi.r[i]===v?0:v;ch=true}
+  else if(d.log){const[k,v]=d.log.split(':');const w=wk(),h=S.hrs[k]||(S.hrs[k]={});h[w]=Math.max(0,(h[w]||0)+Number(v));if(!h[w])delete h[w];ch=true;toast(Number(v)>0?'+'+fh(Number(v))+' em '+CODE(k):'Registro ajustado')}
+  else if(b.id==='export'){exportB();return}
+  else if(b.id==='restore'){importB($('io').value);return}
+  if(ch){save();route(true)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-go]')){e.preventDefault();go(e.target.dataset.go)}});
+let noteT=null;document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note){ms(t.dataset.note).n=t.value;clearTimeout(noteT);noteT=setTimeout(save,700)}else if(t.id==='q'){qstr=t.value;results()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='start'&&t.value){S.start=t.value;save();route(true);toast('Início do curso atualizado')}
+  else if(t.id==='importf'&&t.files[0]){t.files[0].text().then(importB)}});
+async function exportB(){const j=JSON.stringify(S);const name='estudo-im-backup-'+iso(today())+'.json';
+  if(INART){$('io').value=j;try{await navigator.clipboard.writeText(j);toast('Backup copiado')}catch(e){$('io').select();toast('Selecione o texto e copie')}return}
+  const file=new File([j],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Backup Estudo IM'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Backup exportado')}
+function importB(txt){try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.start||!o.st)throw 0;S=fix(o);save();theme();route(true);toast('Progresso restaurado')}catch(e){toast('Esse arquivo não é um backup do Estudo IM')}}
+
+/* ---------- início ---------- */
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');new ResizeObserver(hh).observe(document.querySelector('header.top'));hh();
+theme();pill();route();
+fetch('content.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{C=j;TXT=null;route(true)}).catch(()=>{C=false;route(true)});
+if(!INART&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{if(!INART)return;try{const[dbx,user]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=user&&await user.id();if(!dbx||!uid)return;
+  ref=dbx.doc('data/users/'+uid+'/painel');const to=setTimeout(()=>pill('Neste aparelho'),10000);const snap=await ref.get();clearTimeout(to);mode='conta';
+  if(snap.exists){S=fix(JSON.parse(JSON.stringify(snap.data())));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}theme();route(true)}else await push();pill()}catch(e){mode='local';ref=null;pill()}})();
+}
+</script>
+</body>
+</html>
